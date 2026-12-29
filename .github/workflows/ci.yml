@@ -1,0 +1,43 @@
+name: Faz testleri ve Android APK
+on:
+  push:
+    branches: [main, 'phase/**']
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check dist/game.js && node --check dist/engine.js && node --check dist/collision.js
+      - run: node tests/collision.test.cjs
+      - run: node tests/game-regression.test.cjs
+      - run: |
+          g++ -std=c++17 -Wall -Wextra -Wpedantic -Werror -O2 -I unreal/DolmusDriver/Source/DolmusDriver/Public tests/collision_core_test.cpp -o /tmp/dolmus-core
+          /tmp/dolmus-core
+  android:
+    needs: tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+      - run: gradle -p android assembleDebug
+      - run: |
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose android/app/build/outputs/apk/debug/app-debug.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Dolmus-Driver-Faz1-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk

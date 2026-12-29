@@ -1,0 +1,17 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'com.dolmusdriver.istanbul'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'com.dolmusdriver.istanbul'
+        minSdk 23
+        targetSdk 32
+        versionCode 2
+        versionName '1.1.0-alpha'
+    }
+    sourceSets { main { assets.srcDirs = ['../../dist'] } }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+}

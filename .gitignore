@@ -1,0 +1,19 @@
+# Android, UE5 build output and credentials
+.gradle/
+**/build/
+*.apk
+*.aab
+*.jks
+*.p12
+*.keystore
+.signpass
+.storepass
+local.properties
+.env*
+**/Binaries/
+**/DerivedDataCache/
+**/Intermediate/
+**/Saved/
+**/.vs/
+*.sln
+*.xcworkspace

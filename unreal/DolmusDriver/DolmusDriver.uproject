@@ -1,0 +1,9 @@
+{
+  "FileVersion": 3,
+  "EngineAssociation": "5.5",
+  "Category": "Games",
+  "Description": "Dolmuş Driver – İstanbul, Unreal Engine 5 geçişi",
+  "Modules": [
+    { "Name": "DolmusDriver", "Type": "Runtime", "LoadingPhase": "Default" }
+  ]
+}

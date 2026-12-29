@@ -1,0 +1,29 @@
+# Dolmuş Driver – İstanbul
+
+Mevcut V1.0 oyununun devamı. V1.0 web ve Android sarmalayıcı kaynakları `v1.0-alpha-baseline` etiketli ilk commit'te değiştirilmeden korunur. Faz 1 dalı: `phase/01-collision`.
+
+## Web ve Android (mevcut çalışan oyun)
+- `dist/` mevcut tarayıcı sürümü. Herhangi bir statik HTTPS barındırıcı ile çalışır.
+- `android/` mevcut oyunu Android WebView içinde paketler.
+- `node tests/collision.test.cjs` çarpışma/AI testleri.
+- `node --check dist/game.js` JavaScript sözdizimini kontrol eder.
+- Android: JDK 17, Gradle 8.9, Android SDK 35 ile `gradle -p android assembleDebug`.
+- GitHub Actions, testleri çalıştırıp imzalı debug APK artefaktını üretmek üzere yapılandırıldı. Debug imza, mevcut release imzasıyla aynı değildir. Release anahtarı kaynak ağacına eklenmez.
+- GitHub Pages: depo Settings → Pages → Source: GitHub Actions. Web yayını yalnızca kabul edilerek main'e birleştirilmiş sürümden yapılır.
+
+## UE5 geçişi (Faz 1)
+`unreal/DolmusDriver/DolmusDriver.uproject` Unreal Engine 5.5 proje iskeleti ve C++ fizik modülü. UE5'in Chaos bileşenleri için katı UBoxComponent, CCD yapılandırması ve swept actor hareketi sunar. Mevcut web oyunuyla aynı metre/saniye çarpışma algoritması, takip mesafesi, öngörülü şerit kontrolü ve hasar hesaplamasını içerir. Henüz tam native oyun, sahne, araç modellemesi veya Blueprint bağlantıları aktarılmamıştır; bu aşamada çalışan oyun web/APK'dır.
+
+- UE5.5 kurulu bir bilgisayarda .uproject dosyasını aç, C++ modülünü derle.
+- Blueprint tarafında `StepTraffic`, `CanChangeLane`, `CanSpawnVehicle`, `ConfigureVehicleCollider` ve `SweptMoveVehicle` fonksiyonlarını kullan. Route-space metre değerlerini Unreal'ın santimetre dünya konumuna dönüştür. Sweep hareketinde BoxComponent kök bileşen olmalıdır. `StepTraffic` içindeki ID -1 oyuncudur; tüm ID'ler benzersiz olmalıdır. `Speed` ve `Cruise` m/s cinsindendir.
+- Unreal Automation Test: `Dolmus.Faz1.SurekliCarpisma`.
+- UE5 kurulumu olmayan makinelerde taşınabilir çekirdeği doğrula:
+  ```bash
+  g++ -std=c++17 -Wall -Wextra -Wpedantic -Werror -O2 -I unreal/DolmusDriver/Source/DolmusDriver/Public tests/collision_core_test.cpp -o /tmp/dolmus-core
+  /tmp/dolmus-core
+  ```
+- UE editörü/Android cihazı bu geliştirme ortamında kurulu olmadığı için UE modülünün tam UBT derlemesi ve fiziksel telefon testi yapılmamıştır.
+- UE5'te doğrudan GitHub Pages'te çalışacak native build varsayılmaz. Tarayıcı sürümü korunur; ileride gerçek UE görüntüsü için GPU sunucusu ve Pixel Streaming altyapısı ayrı bir gereksinimdir.
+
+## Kontroller ve kayıtlar
+V1.0 kontrolleri, Türkçe metinler, beş güzergâh, yolcu ücretleri, araç renkleri, kaptan, kapı, korna, ayarlanabilir klavye ve taşınabilir mobil butonlar korunmuştur. LocalStorage anahtarı değişmedi. Faz 1 yeni hat veya grafik tasarımı eklemez.

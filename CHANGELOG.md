@@ -1,5 +1,13 @@
 # Değişiklik günlüğü
 
+## 1.2.0-cockpit-alpha — Kokpit görsel önizleme
+- Özgün fotogerçekçi alfa kokpit yüzeyi ve ayrı dönen DD direksiyon katmanı. Camlar ve aynadaki trafik canlı, göstergeler sürüş verisine bağlıdır.
+- H-pattern vites hareketi, kaptan elleri, Dayı tesbihi, silecek, sinyaller, canlı güzergâh önizlemesi.
+- Detaylı / Klasik kokpit, canlı aynalar ve kokpit navigasyonu seçenekleri; mevcut kayıt anahtarı korunur.
+- Canlı ayna, gerçek oyun dünyasından düşük çözünürlüklü arka kamera görüntüsünü kaliteye göre günceller.
+- UE5 için Blueprint bağlanabilir kokpit rig bileşeni eklendi; UE5 sahne/mesh/animasyon ve tam derleme henüz yapılmadı.
+- Kullanıcının son kokpit isteğine odaklanmak için sırası gelmeden görsel önizleme hazırlanmıştır; sürüş Faz 2 ve radyo Faz 3 henüz tamamlanmadı.
+
 ## 1.1.0-alpha — Faz 1
 - Yeni sürekli süpürmeli çarpışma çözümleyicisi: araç gövde boyutları, bağıl hareket ve temas zamanı.
 - Durmakta olan oyuncuya temas, karşı yönden gelen araç, yanal temas ve konvoy çarpışmaları.

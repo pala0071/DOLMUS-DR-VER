@@ -15,3 +15,8 @@
 - GitHub: ilk yazma denemesinde HTTP 403 alındı; kullanıcının depo erişimi onayıyla çözüldü. Mevcut V1.0 kaynak ağacı ve Faz 1 kaynak ağacı GitHub’da birebir SHA eşleşmesiyle yayımlandı. GitHub Actions #1 JavaScript ve bağımsız C++ testleri geçti. Android işi eski `sdkmanager tools` paketinin kaldırılması nedeniyle SDK kurulumunda durdu; Runner PATH üzerinde `sdkmanager` de bulunmadığı için setup-android aksiyonunun belgelenmiş `packages` girdisiyle eski `tools` paketi açıkça dışarıda bırakıldı. GitHub Pages kaynağı GitHub Actions olarak etkinleştirildi; ilk dağıtım sonucu ayrıca doğrulanacak.
 - Kokpit ve çevre görünümü bu fazda bilerek değiştirilmedi; REF-1/2 ve ETS2 görsel kalite karşılaştırması görsel fazlarda yapılacak.
 - Çarpışma doğrulaması tanımlı konservatif güzergâh uzayı kutuları ve test edilen senaryolar içindir; tüm donanım ve edge-case'lerde mutlak hatasızlık iddiası değildir.
+
+## V1.2 kokpit önizleme doğrulaması
+- 14 çarpışma, 6 mevcut oyun regresyon ve 6 kokpit/ayna kontrolü yerel olarak geçti. Taşınabilir C++ çarpışma çekirdeği yeniden geçti.
+- Alfa WebP varlıkları: kokpit 1672×941; direksiyon 768×768; toplam yaklaşık 363 KB. Oyun dış çevresi mevcut canlı motor tarafından çizilir.
+- Native UE5 editörü ve fiziksel Android cihazı yok; yeni rig yalnız kaynak seviyesinde hazırlandı. Referansın dış ortamı, PBR şehir modeli, gerçek radyo ve tam UE5 native oyun bu önizleme kapsamında değil.

@@ -27,3 +27,9 @@ Mevcut V1.0 oyununun devamı. V1.0 web ve Android sarmalayıcı kaynakları GitH
 
 ## Kontroller ve kayıtlar
 V1.0 kontrolleri, Türkçe metinler, beş güzergâh, yolcu ücretleri, araç renkleri, kaptan, kapı, korna, ayarlanabilir klavye ve taşınabilir mobil butonlar korunmuştur. LocalStorage anahtarı değişmedi. Faz 1 yeni hat veya grafik tasarımı eklemez.
+
+## V1.2 kokpit önizleme
+- Kokpit yüzeyi, gerçekçi özgün görsel ve hareketli direksiyon katmanından oluşur; gerçek zamanlı 3D yolun üstüne çizilir. Bu web/Android önizleme tam native UE5 kokpiti değildir.
+- Grafik ayarlarından Detaylı / Klasik kokpit, canlı aynalar ve navigasyon seçilebilir. Canlı ayna son trafik durumunu arka kamera ile çizer; Düşük 5 Hz, Orta ~8 Hz, Yüksek 12.5 Hz, Ultra ~15 Hz.
+- `node tests/cockpit.test.cjs` kokpit hareket bağlantılarını, ayna güncellemesini ve arka kamera trafik seçimini doğrular.
+- UE5 `DolmusCockpitRig` bileşeni ve kurulum talimatı: `unreal/DolmusDriver/Docs/KOKPIT_KURULUMU.md`. Native render ve UBT doğrulaması bekliyor.

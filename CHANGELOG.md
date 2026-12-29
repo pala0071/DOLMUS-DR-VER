@@ -19,3 +19,6 @@
 
 ## 1.0.0-alpha
 - Mevcut ilk oynanabilir web sürümü ve Android WebView sarmalayıcısı; özgün kaynaklar başlangıç commit'inde arşivlendi.
+
+## 1.3.0
+Dört açılı garaj, dış kamera, fren ve sinyal ışıkları, seçilebilir dokunmatik tuşlar ve çevrilebilir direksiyon. Devir saati ve tarayıcı kısayolları düzeltildi.

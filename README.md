@@ -33,3 +33,7 @@ V1.0 kontrolleri, Türkçe metinler, beş güzergâh, yolcu ücretleri, araç re
 - Grafik ayarlarından Detaylı / Klasik kokpit, canlı aynalar ve navigasyon seçilebilir. Canlı ayna son trafik durumunu arka kamera ile çizer; Düşük 5 Hz, Orta ~8 Hz, Yüksek 12.5 Hz, Ultra ~15 Hz.
 - `node tests/cockpit.test.cjs` kokpit hareket bağlantılarını, ayna güncellemesini ve arka kamera trafik seçimini doğrular.
 - UE5 `DolmusCockpitRig` bileşeni ve kurulum talimatı: `unreal/DolmusDriver/Docs/KOKPIT_KURULUMU.md`. Native render ve UBT doğrulaması bekliyor.
+
+## V1.3 • Dış kamera ve dokunmatik
+Menüde “Dış kamerayla başlat” veya sürüşte Kamera (varsayılan V). Garajda dört açı, sürüşte gerçek zamanlı yol üzerinde arkadan araç katmanı bulunur. Serbest dönülen bir 3B model değildir.
+Ayarlar → Dokunmatik bölümünde ekran tuşlarını, boyutu ve yön kontrolünü seç. “Buton konumlarını düzenle” ile sürükleyip kaydet. Fareyle denemek için “Her zaman” seç. Direksiyonu çemberinden döndür, bırakınca merkezlenir.

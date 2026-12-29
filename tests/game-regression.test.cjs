@@ -36,4 +36,21 @@ check("Key binding and movable buttons persist using existing handlers",()=>{
  assert(gas);gas.onpointerdown({preventDefault(){},pointerId:1});gas.onpointermove({pointerId:1,clientX:650,clientY:350});gas.onpointerup();
  const saved=JSON.parse(storage.get("dolmus-driver-v1"));assert.equal(saved.keys.horn,"KeyY");assert.equal(saved.layout.gas[0],65);assert.equal(saved.layout.gas[1],70);
 });
-console.log("TOTAL 6 gameplay regression tests passed (DOM test double, not browser rendering)");
+check("Wheel mode, visibility, analog turn and release",()=>{
+ run("cfg.hiddenKeys=['horn'];cfg.steering='Direksiyon';editing=false;paused=false;makeTouch();save()");
+ const items=nodes.get('touch').children;
+ assert(!items.some(b=>['left','right','horn'].includes(b.dataset.action)));
+ const w=items.find(b=>b.dataset.action==='wheel');assert(w);
+ w.getBoundingClientRect=()=>({left:0,top:0,width:100,height:100});w.firstElementChild={style:{}};
+ w.onpointerdown({preventDefault(){},pointerId:7,clientX:50,clientY:0});
+ w.onpointermove({pointerId:7,clientX:100,clientY:50});assert(run('wheelAxis>.6 && wheelAxis<.7'));
+ w.onpointercancel({pointerId:7});assert.equal(run('wheelAxis'),0);
+ const saved=JSON.parse(storage.get('dolmus-driver-v1'));assert.deepEqual(saved.hiddenKeys,['horn']);assert.equal(saved.steering,'Direksiyon')
+});
+check("Moved wheel survives switching back to arrows",()=>{
+ run('editing=true;makeTouch()');const w=nodes.get('touch').children.find(b=>b.dataset.action==='wheel');
+ w.firstElementChild={style:{}};w.onpointerdown({preventDefault(){},pointerId:2});w.onpointermove({pointerId:2,clientX:310,clientY:350});w.onpointerup();
+ run("cfg.steering='Yön tuşları';makeTouch();save()");
+ assert.deepEqual(JSON.parse(storage.get('dolmus-driver-v1')).layout.wheel,[31,70]);
+ assert(nodes.get('touch').children.some(b=>b.dataset.action==='left'))
+});

@@ -15,3 +15,5 @@ ETS2, gerçek araç markası logoları, korumalı müzik ve dışarıdan indiril
 - `dist/assets/cockpit-dd.webp`: kullanıcı referansı yalnızca görsel esin olarak kullanılarak bu proje için özel üretilen logosuz kokpit katmanı (yapay zekâ üretimi, özgün proje varlığı). Camlar alfa geçirgendir; dış çevre görüntüsü içermez.
 - `dist/assets/steering-dd.webp`: proje için özel üretilen bağımsız, şeffaf açıklıklı DD amblemli direksiyon katmanı (yapay zekâ üretimi, özgün proje varlığı).
 - Üretilen görseller WebP’ye sıkıştırıldı; üçüncü taraf marka logoları, ETS2 varlıkları, ücretli model paketi veya radyo kaydı eklenmedi. Referans görsellerinin kendisi dağıtılmamaktadır.
+
+- dist/assets/van13.webp — Kullanıcının sağladığı araç görselinden ImageGen ile bu proje için üretilen markasız dört görünüm. Harici araç modeli kullanılmadı.

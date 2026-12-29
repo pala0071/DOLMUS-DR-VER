@@ -19,7 +19,7 @@ function gradient(c,x,y,X,Y,stops){const g=c.createLinearGradient(x,y,X,Y);for(c
 function spot(c,x,y,r,stops){const g=c.createRadialGradient(x-r*.25,y-r*.28,0,x,y,r);for(const [p,v] of stops)g.addColorStop(p,v);return g}
 function meter(c,x,y,r,val,max,step,label,red=false){
  const a0=.77*Math.PI,span=1.46*Math.PI;const cen=spot(c,x,y,r,[[0,'#15191a'],[.8,'#111416'],[1,'#05090a']]);circle(c,x,y,r,cen);
- for(let n=0;n<=max;n+=step/5){let a=a0+span*n/max,major=Math.abs(n/step-Math.round(n/step))<.001;let out=r-4,inn=out-(major?8.5:3.6);line(c,x+Math.cos(a)*inn,y+Math.sin(a)*inn,x+Math.cos(a)*out,y+Math.sin(a)*out,red&&n>=max*.84?'#df5d44':'#deded9',major?1.65:.72);if(major){let d=r-15;txt(c,x+Math.cos(a)*d,y+Math.sin(a)*d+3,n,8.2,'#e7e7e2','center',600)}}
+ for(let tick=0;tick<=max*5/step;tick++){const n=tick*step/5;let a=a0+span*n/max,major=Math.abs(n/step-Math.round(n/step))<.001;let out=r-4,inn=out-(major?8.5:3.6);line(c,x+Math.cos(a)*inn,y+Math.sin(a)*inn,x+Math.cos(a)*out,y+Math.sin(a)*out,red&&n>=max*.84?'#df5d44':'#deded9',major?1.65:.72);if(major){let d=r-15;txt(c,x+Math.cos(a)*d,y+Math.sin(a)*d+3,n,8.2,'#e7e7e2','center',600)}}
  let a=a0+span*clamp(val/max,0,1);line(c,x-Math.cos(a)*7,y-Math.sin(a)*7,x+Math.cos(a)*(r-8),y+Math.sin(a)*(r-8),'#a84d10',3.6);line(c,x,y,x+Math.cos(a)*(r-8),y+Math.sin(a)*(r-8),'#ff9c29',1.9);circle(c,x,y,5,spot(c,x,y,5,[[0,'#3d3d39'],[1,'#101111']]),'#6a6a61',.7);txt(c,x,y+r*.43,label,8.2,'#babfbc','center',550)
 }
 function mirror(state,traffic,cfg,now,stops){

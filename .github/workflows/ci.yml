@@ -14,7 +14,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --check dist/game.js && node --check dist/engine.js && node --check dist/collision.js && node --check dist/cockpit.js
+      - run: node --check dist/game.js && node --check dist/engine.js && node --check dist/collision.js && node --check dist/cockpit.js && node --check dist/exterior.js
       - run: node tests/collision.test.cjs
       - run: node tests/game-regression.test.cjs
       - run: node tests/cockpit.test.cjs
@@ -42,5 +42,5 @@ jobs:
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose android/app/build/outputs/apk/debug/app-debug.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: Dolmus-Driver-v1.2-debug-apk
+          name: Dolmus-Driver-v1.3-debug-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk

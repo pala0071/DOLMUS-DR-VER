@@ -1,6 +1,6 @@
 # Dolmuş Driver – İstanbul
 
-Mevcut V1.0 oyununun devamı. V1.0 web ve Android sarmalayıcı kaynakları `v1.0-alpha-baseline` etiketli ilk commit'te değiştirilmeden korunur. Faz 1 dalı: `phase/01-collision`.
+Mevcut V1.0 oyununun devamı. V1.0 web ve Android sarmalayıcı kaynakları GitHub'daki `2ad6dbb5d6aaea78f89a7aff68530b5f932fab50` başlangıç commit'inde (yerel arşivde `v1.0-alpha-baseline` etiketiyle) değiştirilmeden korunur. Faz 1 dalı: `phase/01-collision`.
 
 ## Web ve Android (mevcut çalışan oyun)
 - `dist/` mevcut tarayıcı sürümü. Herhangi bir statik HTTPS barındırıcı ile çalışır.

@@ -12,6 +12,6 @@
 - Gerçek tarayıcı GPU/arayüz testi, yeni ekran görüntüsü: bu turda canlı browser kontrolü erişilebilir değildi. Oyun regresyonu DOM/renderer test double ile yapıldı.
 - Fiziksel Android cihaz/emülatör açılış testi: cihaz/emülatör yok.
 - Unreal Engine 5.5 UBT/UHT proje derlemesi ve native sahne testi: UE5 editörü/SDK kurulu değil; yalnız bağımsız C++ çekirdeği derlendi.
-- GitHub: repo metadata push izni gösterse de entegrasyonun dosya oluşturma denemesi HTTP 403 "Resource not accessible by integration" verdi. İlk import ya da dallar GitHub'da oluşturulmadı. GitHub Actions ve Pages çalıştırılmadı.
+- GitHub: ilk yazma denemesinde HTTP 403 alındı; kullanıcının depo erişimi onayıyla çözüldü. Mevcut V1.0 kaynak ağacı ve Faz 1 kaynak ağacı GitHub’da birebir SHA eşleşmesiyle yayımlandı. GitHub Actions #1 JavaScript ve bağımsız C++ testleri geçti. Android işi eski `sdkmanager tools` paketinin kaldırılması nedeniyle SDK kurulumunda durdu; CI yapılandırması güncellendi. GitHub Pages kaynağı GitHub Actions olarak etkinleştirildi; ilk dağıtım sonucu ayrıca doğrulanacak.
 - Kokpit ve çevre görünümü bu fazda bilerek değiştirilmedi; REF-1/2 ve ETS2 görsel kalite karşılaştırması görsel fazlarda yapılacak.
 - Çarpışma doğrulaması tanımlı konservatif güzergâh uzayı kutuları ve test edilen senaryolar içindir; tüm donanım ve edge-case'lerde mutlak hatasızlık iddiası değildir.

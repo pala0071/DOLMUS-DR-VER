@@ -79,3 +79,44 @@ check('Hide all does not erase the custom layout',()=>{
  run('cfg.showTouch="Kapalı";editing=false;makeTouch()');assert.equal(nodes.get("touch").children.length,0);
  assert.equal(run('cfg.layout.wheel[0]'),31)
 });
+check("Stop, board and pull away in all five bays, manual and automatic",()=>{
+ for(const auto of [true,false])for(let route=0;route<5;route++){
+  run(`cfg.route=${route};cfg.auto=${auto};reset();paused=false;editing=false;activeInputs.clear();state.z=125;state.x=world.center(125)+8.8;state.speed=16;activeInputs.add('brake');for(let i=0;i<16;i++)update(.05);activeInputs.clear();handleDoor()`);
+  assert(run('state.door && !state.speed && state.passengers.length===3'));
+  run('activeInputs.add("gas");for(let i=0;i<60;i++)update(.05)');
+  assert(run('!state.door && state.z>135 && state.speed>20'))
+ }
+});
+check("Foot brake, handbrake and restart on road and shoulder",()=>{
+ for(let x of [-8.3,5.1])for(let brake of ['brake','handbrake']){
+ run(`reset();state.x=world.center(0)+${x};traffic=[];activeInputs.clear();state.speed=15;activeInputs.add('${brake}');for(let i=0;i<18;i++)update(.05)`);
+ assert.equal(run("state.speed"),0);
+ run('activeInputs.clear();activeInputs.add("gas");for(let i=0;i<30;i++)update(.05)');assert(run("state.speed>8"))
+ }
+});
+check('Save and resume position, passengers and stop without duplicate income',()=>{
+ run('reset();activeInputs.clear();state.z=130;state.x=world.center(130)+8.7;handleDoor();recordTrip();reset();resumeTrip()');
+ assert(run('state.stop===1 && state.z===130 && state.passengers.length===3 && state.change===150'));
+ run('handleDoor();update(.05)');assert.equal(run('state.earn'),150)
+});
+check('Clutch, hill hold, stall and restart',()=>{
+ run('reset();cfg.manualClutch=true;cfg.auto=false;state.z=66;state.x=world.center(66)+5;activeInputs.add("clutch");update(.05)');
+ assert(run("state.z<66"));const before=run("state.z");run('activeInputs.add("handbrake");update(.05)');assert.equal(run('state.z'),before);
+ run('activeInputs.clear();state.gear=3;activeInputs.add("gas");update(.05)');assert(!run('state.engine'));
+ run('action("ignition");state.gear=1;update(.05);cfg.manualClutch=false');assert(run('state.engine&&state.speed>0'))
+});
+check('Fleet pays after one minute, repair and wash restore vehicle',()=>{
+ run('reset();cfg.bank=40000;service("buy");service("hire");cfg.fleetTime=59.99;update(.05)');
+ assert.equal(run('cfg.bank'),5090);
+ run('state.health=0;state.engine=false;state.dirt=60;service("repair");service("wash")');assert(run('state.engine&&state.health===100&&!state.dirt'))
+});
+check('Dynamic snow, night, police and red light fine',()=>{
+ run('reset();cfg.weather="Dinamik";state.time=260');assert.equal(run('weatherNow()'),'Kar');
+ run('cfg.cycle=true;state.minutes=1200');assert.equal(run('weatherNow()'),'Gece');
+ run('cfg.cycle=false;state.time=12;state.z=306;cfg.bank=1500;rules(.01,304,0,0)');assert.equal(run('cfg.bank'),1050);
+ run('state.speed=80;state.z=421;rules(.01,419,0,0)');assert.equal(run('cfg.bank'),700)
+});
+check("Free drive past terminus, camera orbit",()=>{
+ run("reset();state.free=true;state.z=stops.at(-1).z+500;state.x=world.center(state.z)+5;traffic=[];update(.05);state.orbit=Math.PI");
+ assert(run("!paused && !state.finished && state.stop===0 && DDVan.camera(state,0).eye[2]>state.z"))
+});

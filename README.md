@@ -44,3 +44,10 @@ Dış sürüş kamerası artık perspektif izdüşümlü araç geometrisi kullan
 ## V1.5 • Cep duraklar
 Sarı cepte durup kapıyı açın (K). Ana şeritte yolcu işlemi yapılmaz. Ayarlar → Dokunmatik → Tümünü gizle ile ekran tuşları kapanır. Sağ üstteki saate dokunarak ayarları yeniden açabilirsiniz.
 Sesler oyun paketinin içindedir. Motor devri hıza, gaz ve vitese bağlıdır. İnsanlar ve yapılar perspektif ölçekli iki boyutlu görsellerdir. Gerçek güzergâh ölçeği ve bina ölçüleri temsildir.
+## 1.6.0 • Kaptan kariyeri
+
+- Cepteki hatalı yavaşlama kaldırıldı. Freni bırakıp gaz verince kapı kapanır. Standart modda boş vitesten birinci vitese geçilir.
+- J ile kaptan defteri, görevler, filo, tamir, evrak, yıkama ve kayıt. Kayıt bu cihazda tutulur. Yeni sürüşe başlamadan önce “Son kaydı yükle” seçeneğini kullan.
+- İsteğe bağlı manuel debriyaj için sol Shift, marş için I, basılı el freni için boşluk, motorin için R. O dış kamerayı ortalar. Dış kamerada yatay sürükle. Tuşlar değiştirilebilir.
+- Dinamik hava, saat döngüsü, sinyalizasyon, hız ve evrak denetimi, rakipler, yolcu replikleri, otomatik para üstü, aksesuarlar ve serbest sürüş.
+- Sıkıştırılmış temsili yollarda eğim matematiksel olarak hesaplanır. İstasyonlar ve fiyatlar kurgusaldır. Türkçe ses cihaz desteğine bağlıdır. Serbest sürüş seçili yolun devamında çalışır.

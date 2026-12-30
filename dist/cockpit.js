@@ -63,7 +63,15 @@ function draw(c,now,state,traffic,cfg,world,routes,stops){
  hood(c,cfg);c.drawImage(art.plate,0,0,W,H);
  const rear=mirror(state,traffic,cfg,now,stops);mirrorFill(c,rear,35,320,94,194,16);mirrorFill(c,rear,610,82,191,48,9);
  // Seats and passenger silhouettes in interior mirror; rear scene is still live behind them.
- if(rear){c.save();rounded(c,610,82,191,48,9);c.clip();for(let i=0;i<4;i++){let xx=628+i*41;rect(c,xx,107,24,23,5,gradient(c,xx,107,xx+24,130,[[0,'#293b41'],[1,'#18282e']]),'#77928d',.8);if(state.passengers.length>i){circle(c,xx+12,106,5,i%2?'#a17f68':'#c99e80')}}c.restore()}
+ if(rear){c.save();rounded(c,610,82,191,48,9);c.clip();for(let i=0;i<4;i++){let xx=628+i*41;rect(c,xx,107,24,23,5,({Bordo:'#772d39',Lacivert:'#153764',Gri:'#686e77'})[cfg.seat]||'#293b41','#77928d',.8);if(state.passengers.length>i){circle(c,xx+12,106,5,i%2?'#a17f68':'#c99e80')}}c.restore()}
+ if(cfg.charm&&cfg.charm!=='Yok'){
+  let x=704+state.steer*15+Math.sin(now*.003)*state.speed*.036;
+  line(c,704,130,x,163,'#3d321c',1.4);
+  if(cfg.charm==='Nazar boncuğu')for(const [r,col] of [[10,'#1044ae'],[7,'white'],[5,'#52ccff'],[3,'#061523']])circle(c,x,166,r,col);
+  if(cfg.charm==='Bayrak'){rect(c,x-17,160,34,21,1,'#c8172b');txt(c,x,176,'☪',17,'white')}
+  if(cfg.charm==='İsimlik'){rect(c,x-54,160,108,22,4,'#091f28');txt(c,x,175,cfg.nickname.slice(0,14),11,'#ffce62')}
+  if(cfg.charm==='Tesbih')for(let i=0;i<24;i++)circle(c,x+10*Math.sin(i*.262),180-18*Math.cos(i*.262),2.7,'#be782b')
+ }
  // Analog instrument faces, tied to physics rather than baked into the image.
  meter(c,369,505,51,Math.abs(state.speed),160,20,'km/sa');let rpm=state.engine?clamp(.78+state.speed/(Math.max(1,state.gear)*11+13),.7,6):0;meter(c,513,505,49,rpm,6,1,'×1000 dev/dk',true);
  rect(c,424,478,31,43,3,'#080d0c','#41433b',1);txt(c,439,489,'VİTES',6.5,'#d4a042');txt(c,439,504,state.gear||'N',14,'#ffbb3a','center',800);txt(c,439,514,Math.floor(state.minutes/60)%24+':'+String(Math.floor(state.minutes)%60).padStart(2,'0'),6.8,'#f8b34e');

@@ -23,3 +23,9 @@
 .vanViews [aria-pressed=true]{border-color:#53dcca;color:#82eddf;background:#174047}
 
 .clean #topActions,.clean #hint,.clean #boost{display:none!important}.clean .time{pointer-events:auto;cursor:pointer}#stopPrompt{pointer-events:none}
+#panel button{touch-action:pan-y}
+#world{touch-action:none}
+#panel progress{accent-color:#24c9ae;height:9px;width:95%}
+#panel .menuActions button{min-height:40px}
+#panel .menuActions button.primary{background:#1fc7ae;color:#062123}
+#panel #restore{color:#83f3dc}

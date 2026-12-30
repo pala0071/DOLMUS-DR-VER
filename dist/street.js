@@ -48,10 +48,58 @@ globalThis.DDStreet=(()=>{
   }
   for(let z=Math.floor((ez+68)/20)*20;z>ez+2;z-=20){
    if(z<0)continue;let j=(z/20+cfg.route*3)%8;
-   if(!clearStreet(stops,z))person(8.1,z,j);
-   person(-8.2,z+3,(j+4)%8)
+   if(!clearStreet(stops,z))person(8.1,z+3*Math.sin(s.time*.45+j),j);
+   person(-8.2,z+3+Math.sin(s.time*.38+j)*4,(j+4)%8)
+  }
+  function board(l,z,h,width,height,color){
+   const p=P(l,h,z);if(!p||p[2]>f*.32)return;
+   c.fillStyle=color;c.fillRect(p[0]-width*p[2]/2,p[1]-height*p[2],width*p[2],height*p[2])
+  }
+  function paint(l,r,z,d,color){
+   let points=[P(l,.03,z),P(r,.03,z),P(r,.03,z+d),P(l,.03,z+d)];
+   if(points.some(p=>!p))return;
+   c.fillStyle=color;c.beginPath();for(const p of points)c.lineTo(p[0],p[1]);c.closePath();c.fill()
+  }
+  for(let n=Math.floor(s.z/210);n<=Math.floor(s.z/210)+1;n++){
+   for(let j=0;j<12;j++)paint(j*.56,j*.56+.55,n*210+88,1.35,j%2?'#f3b52c':'#353939');
+   paint(4.2,5.4,n*210+154,1.6,'#384048')
+  }
+  for(const t of traffic)if(t.z>s.z&&t.z-s.z<65){
+   if(t.rival)tag(P(t.lane,2.7,t.z),'DOLMUŞ');
+   if(cfg.weather==='Gece')for(const x of [-.65,.65]){let p=P(t.lane+x,.78,t.z-2);if(p)oval(p,.17,.1,t.dir<0?'#fff4ba':'#ff4141')}
+  }
+  if(cfg.weather==='Gece')for(let z=Math.floor(s.z/24)*24;z<s.z+100;z+=24){
+   for(let k of [-1,1]){
+    board(k*7.4,z,0,.1,5,'#252e36');
+    let p=P(k*7.4,5,z);if(p){oval(p,1.2,1.2,'#fff49c23');oval(p,.24,.19,'#ffe8a1')}
+    board(k*11,z,2,2,.85,'#ffd487c0')
+   }
   }
   for(const [i,stop] of stops.entries()){
+   const light=stop.z+175,station=stop.z+85,check=stop.z+290;
+   if(station-ez<135&&station>ez+2){
+    for(let x of [8.7,11.8]){board(x,station,0,.2,4,'#bfc5c5');board(x,station,0,.83,1.7,'#087470');board(x,station,.9,.6,.5,'#fff')}
+    board(10.3,station,4,5,.6,'#ed9824');tag(P(10.3,4.15,station),'MOTORİN · '+price()+' TL')
+   }
+   if(light-ez<115&&light>ez+2){
+    const color=signal(light);
+    board(7.1,light,0,.13,4.6,'#273033');board(7.1,light,2.5,.78,2.22,'#11191b');
+    for(const [j,name,hex] of [[0,'Yeşil','#28f88a'],[1,'Sarı','#ffc331'],[2,'Kırmızı','#ff3838']]){
+     const p=P(7.1,2.91+j*.69,light);if(p)oval(p,.273,.273,color===name?hex:'#394447')
+    }
+    paint(0,6.8,light,.22,'#ffffff');
+    for(let j=-8;j<=8;j++)paint(j*.8,j*.8+.44,light+2,3,'#eeeeed');
+    if(color==='Kırmızı')person(8.2-(marshal(light)-19)*1.28,light+3,i);
+    if(light-ez>12)tag(P(7.6,5.1,light),color)
+   }
+   if(check-ez<125&&check>ez+2){
+    board(8,check,0,2.8,1.26,'#f1f4f8');board(8,check,.55,2.8,.36,'#2160b4');
+    board(8,check,1.25,.9,.22,Math.floor(now/350)%2?'#ff4242':'#289dff');
+    tag(P(8,2.5,check),'POLİS · 70');person(7,check-2,3);
+    tag(P(7.8,4.2,check-37),(cfg.route===0?'TEM · ':cfg.route===1?'E-5 · ':'')+routes[cfg.route].stops[(i+1)%stops.length]+' ↑')
+   }
+   if(s.free)continue;
+
    const d=stop.z-ez;if(d< -5||d>118)continue;
    for(let j=0;j<Math.min(7,stop.waiting+(stop.alighted||0));j++)person(11.05+j%2*.46,stop.z-1.8+j*1.12,(j+i*3+cfg.route)%8);
    if(d>1)tag(P(11.9,3.16,stop.z),stop.name)

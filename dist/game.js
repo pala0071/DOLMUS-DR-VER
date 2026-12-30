@@ -36,7 +36,7 @@ function options(arr,v){return arr.map(x=>'<option '+(String(x)===String(v)?'sel
 function checkRow(label,key){return '<div class="settingrow"><label for="'+key+'">'+label+'</label><input id="'+key+'" data-config="'+key+'" type="checkbox" '+(cfg[key]?'checked':'')+'></div>'}
 function selectRow(label,key,arr){return '<div class="settingrow"><label for="'+key+'">'+label+'</label><select id="'+key+'" data-config="'+key+'">'+options(arr,cfg[key])+'</select></div>'}
 function rangeRow(label,key,min,max){return '<div class="settingrow"><label for="'+key+'">'+label+' <span id="'+key+'Value">'+cfg[key]+'</span></label><input id="'+key+'" data-config="'+key+'" type="range" min="'+min+'" max="'+max+'" value="'+cfg[key]+'"></div>'}
-function menu(){return '<div class="brand"><span>DD</span> DOLMUŞ DRIVER <span class="pill" style="width:auto;height:auto;letter-spacing:0">V1.3 • DIŞ KAMERA</span></div><h1>İstanbul<br>senin direksiyonunda.</h1><p class="sub">Özgün 3D dolmuş simülatörü • '+drivers[cfg.driver].name+' Kaptan • '+(cfg.unlimited?'∞':fmt(cfg.bank))+' TL</p><div class="split"><div><h3>Güzergâh seç</h3><div class="menuRoutes">'+routes.map((r,i)=>'<button data-route="'+i+'" class="choice '+(cfg.route===i?'active':'')+'"><b>'+r.name+'</b><small>'+r.kind+'</small></button>').join("")+'</div></div><div class="menuActions"><button class="primary" id="play">Seferi başlat</button><button id="exteriorDrive">Dış kamerayla başlat</button><button id="resume">Sürüşe devam et</button><button data-open="garage">Garaj ve modifiye</button><button data-open="drivers">Kaptan seçimi</button><button data-open="settings">Ayarlar</button><button data-open="map">Güzergâh haritası</button><div class="fare"><div>İndi bindi<strong>46 ₺</strong></div><div>Yarı hat<strong>52 ₺</strong></div><div>Son durak<strong>60 ₺</strong></div></div><small class="small">Tarayıcı prototipi • Temsili, sıkıştırılmış İstanbul yolları.</small></div></div>'}
+function menu(){return '<div class="brand"><span>DD</span> DOLMUŞ DRIVER <span class="pill" style="width:auto;height:auto;letter-spacing:0">V1.4 • DİNAMİK SÜRÜŞ</span></div><h1>İstanbul<br>senin direksiyonunda.</h1><p class="sub">Özgün 3D dolmuş simülatörü • '+drivers[cfg.driver].name+' Kaptan • '+(cfg.unlimited?'∞':fmt(cfg.bank))+' TL</p><div class="split"><div><h3>Güzergâh seç</h3><div class="menuRoutes">'+routes.map((r,i)=>'<button data-route="'+i+'" class="choice '+(cfg.route===i?'active':'')+'"><b>'+r.name+'</b><small>'+r.kind+'</small></button>').join("")+'</div></div><div class="menuActions"><button class="primary" id="play">Seferi başlat</button><button id="exteriorDrive">Dış kamerayla başlat</button><button id="resume">Sürüşe devam et</button><button data-open="garage">Garaj ve modifiye</button><button data-open="drivers">Kaptan seçimi</button><button data-open="settings">Ayarlar</button><button data-open="map">Güzergâh haritası</button><div class="fare"><div>İndi bindi<strong>46 ₺</strong></div><div>Yarı hat<strong>52 ₺</strong></div><div>Son durak<strong>60 ₺</strong></div></div><small class="small">Tarayıcı prototipi • Temsili, sıkıştırılmış İstanbul yolları.</small></div></div>'}
 function settings(){let h=panelHead("Ayarlar")+'<div class="tabs">'+[["game","Oyun"],["graphics","Grafik"],["keys","Klavye"],["mobile","Dokunmatik"],["audio","Ses"]].map(([id,label])=>'<button data-tab="'+id+'" class="'+(tab===id?'active':'')+'">'+label+'</button>').join("")+'</div>';
  if(tab==="game")h+=checkRow("Sınırsız para modu","unlimited")+checkRow("Otomatik vites","auto")+rangeRow("Direksiyon hassasiyeti","sensitivity",15,100)+'<p class="small">Sınırsız para açıkken yakıt ve garaj harcamaları ücretsizdir. Normal bakiye korunur.</p>';
  if(tab==="graphics")h+=selectRow("Grafik kalitesi","quality",["Düşük","Orta","Yüksek","Ultra"])+selectRow("Kokpit görünümü","cockpitStyle",["Detaylı","Klasik"])+checkRow("Canlı aynalar","liveMirrors")+checkRow("Kokpit navigasyonu","showGps")+selectRow("Hava durumu","weather",["Güneşli","Yağmur","Gece"])+selectRow("FPS sınırı","fps",[30,60,120])+'<p class="small">Kalite, çözünürlük ölçeğini, görüş mesafesini ve çevre detayını değiştirir. Gerçek FPS donanıma bağlıdır. Görüntüleyici: '+(world instanceof SoftwareWorld?'Yazılımsal 3D':'WebGL')+'.</p>';
@@ -112,7 +112,7 @@ function update(dt){let pad=inputPad();if(paused||editing)return;let gas=Math.ma
  if(state.health<=0||state.door)nextSpeed=0;
  const ds=nextSpeed/3.6*dt,nextLane=clamp(oldLane+state.steer*ds*(.2+cfg.sensitivity*.006),-9.5,9.5);
  const moved=DolmusPhysics.step(traffic,{lane:oldLane,z:oldZ,speed:oldSpeed},{lane:nextLane,z:oldZ+ds},dt);
- state.z=moved.z;state.x=(world?world.center(state.z):0)+moved.lane;state.speed=moved.speed;
+ state.z=moved.z;state.x=(world?world.center(state.z):0)+moved.lane;state.speed=moved.speed;globalThis.DDVan?.motion(state,world,dt,oldSpeed);
  if(Math.abs(moved.lane)>7){state.speed=Math.max(0,state.speed-dt*12);state.stress=clamp(state.stress+dt*3,0,100)}
  const impactDamage=DolmusPhysics.damage(moved.contacts);
  if(impactDamage>0){state.health=Math.max(0,state.health-impactDamage);state.mood=Math.max(0,state.mood-Math.max(1,Math.round(impactDamage*.6)));state.stress=clamp(state.stress+impactDamage*1.5,0,100);boostUntil=0;if(performance.now()-lastCollision>450){lastCollision=performance.now();notify("Çarpışma! Kaporta hasarı: "+impactDamage+" puan.")}}
@@ -135,7 +135,7 @@ function hands(){let skin=cfg.driver>=3?"#d4a082":"#b5815e";let fg=grad(0,-118,0
 function drawCockpit(now){let w=cock.clientWidth,h=cock.clientHeight,dpr=Math.min(devicePixelRatio||1,2);if(cock.width!==Math.round(w*dpr)||cock.height!==Math.round(h*dpr)){cock.width=Math.round(w*dpr);cock.height=Math.round(h*dpr)}ctx.setTransform(cock.width/1280,0,0,cock.height/720,0,0);ctx.clearRect(0,0,1280,720);
  if(typeof DolmusCockpit!=="undefined"&&DolmusCockpit.draw(ctx,now,state,traffic,cfg,world,routes,stops))return;
  if(cfg.weather==="Yağmur"){ctx.save();ctx.strokeStyle="#deeff755";ctx.lineWidth=1;for(let i=0;i<90;i++){let x=(i*109.7+now*.025)%1280,y=(i*81.7+now*(.11+i%3*.035))%450;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-4,y+11);ctx.stroke()}ctx.restore()}
- if(state.camera!==0){if(state.camera===1){if(globalThis.DDVan?.ready)DDVan.chase(ctx,state,cfg,routes[cfg.route],now);text(640,650,routes[cfg.route].name.toLocaleUpperCase("tr-TR"),15,"#ecf5f3","center","800")}return}
+ if(state.camera!==0){if(state.camera===1){if(globalThis.DDVan?.ready)DDVan.chase(ctx,state,cfg,routes[cfg.route],now,world);text(640,650,routes[cfg.route].name.toLocaleUpperCase("tr-TR"),15,"#ecf5f3","center","800")}return}
  // Roof liner, left cabin frame and large asymmetric windshield.
  const roof=grad(0,0,30,125,[[0,"#777873"],[.41,"#525552"],[1,"#2d3334"]]);path([[0,0],[1280,0],[1280,58],[1120,65],[480,72],[320,74],[254,65],[145,0]],roof);
  path([[0,0],[175,0],[252,133],[348,413],[331,453],[286,443],[153,187]],grad(175,0,300,420,[[0,"#414747"],[.27,"#8e9390"],[.38,"#acb0aa"],[.65,"#626866"],[1,"#343937"]]),"#242a29",2);
@@ -182,5 +182,16 @@ function drawCockpit(now){let w=cock.clientWidth,h=cock.clientHeight,dpr=Math.mi
  if(state.door)path([[1245,355],[1280,345],[1280,720],[1217,720]],"#0d1921b5");if(state.flash>now||state.lights){ctx.fillStyle=state.flash>now?"#ffffb21c":"#ffffad08";ctx.fillRect(319,95,885,315)}
  if(cfg.weather==="Gece"){ctx.fillStyle="#07152664";ctx.fillRect(0,0,1280,720)}
 }
-function frame(now){if(now-lastFrame<1000/cfg.fps-1){requestAnimationFrame(frame);return}let dt=Math.min(.60,(now-lastFrame)/1000);lastFrame=now;while(dt>0){let step=Math.min(.05,dt);update(step);dt-=step;}if(world){try{world.frame(state,traffic,cfg)}catch(e){console.error(e);$("fatal").hidden=false;world=null}}drawCockpit(now);if(now>nextHud){nextHud=now+125;updateHud();updateAudio()}requestAnimationFrame(frame)}
+let deadline=0,windowStart=0,frames=0,renderScale=1;
+function frame(now){
+ if(now+.8<deadline){requestAnimationFrame(frame);return}
+ const period=1000/cfg.fps;
+ deadline=(now-deadline>period?now:deadline)+period;
+ if(!paused)frames++;
+ if(now-windowStart>1800){
+  const rate=frames*1000/(now-windowStart),target=Math.min(60,cfg.fps);
+  if(!paused&&frames>5)renderScale=clamp(renderScale+(rate<target*.78?-.125:rate>target*.95?.0625:0),.625,1);
+  frames=0;windowStart=now
+ }
+ let dt=Math.min(.15,(now-lastFrame)/1000);lastFrame=now;while(dt>0){let step=Math.min(.05,dt);update(step);dt-=step;}if(world){try{world.frame(state,traffic,{...cfg,renderScale})}catch(e){console.error(e);$("fatal").hidden=false;world=null}}drawCockpit(now);if(now>nextHud){nextHud=now+125;updateHud();updateAudio()}requestAnimationFrame(frame)}
 renderPanel();makeTouch();requestAnimationFrame(frame);

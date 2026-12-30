@@ -47,13 +47,88 @@ globalThis.DDVan=(()=>{
   c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,760,400);c.translate(380-w*k/2,200-h*k/2);c.scale(k,k);
   draw(c,view,cfg,route)
  }
- function chase(c,state,cfg,route,now){
-  const aspect=c.canvas.width/c.canvas.height,scale=Math.min(.55,aspect*.34);
-  c.save();c.translate(640,623);c.scale(scale*1280/(720*aspect),scale);
-  c.fillStyle='#07142166';c.beginPath();c.ellipse(0,-12,236,25,0,0,2*Math.PI);c.fill();
-  c.rotate(state.steer*.032);c.translate(-212,-530);
-  if(cfg.weather==='Gece')c.filter='brightness(.68)';
-  draw(c,1,cfg,route,state,now);c.restore()
+ // Body axes in metres. The camera follows the road with a spring delay.
+ function motion(s,world,dt,oldSpeed){
+  const road=Math.atan(world?.slope(s.z)||0),v=s.speed/3.6;
+  const m=s.rig??={heading:road,follow:road+.23,roll:0,dive:0,rollRate:0,diveRate:0,travel:0,dist:9};
+  m.heading+=(road+s.steer*Math.min(.37,v*.082)-m.heading)*(1-Math.exp(-dt*9));
+  m.follow+=(road+.23+s.steer*Math.min(.13,v*.03)-m.follow)*(1-Math.exp(-dt*3.6));
+  m.dist+=(9+Math.min(1.6,v*.055)-m.dist)*(1-Math.exp(-dt*3));
+  const accel=Math.max(-11,Math.min(6,(s.speed-oldSpeed)/(3.6*dt)));
+  for(const [key,target] of [['roll',s.steer*Math.min(.066,v*.005)],['dive',accel*.005]]){
+   const rate=key+'Rate';m[rate]+=((target-m[key])*120-m[rate]*15)*dt;m[key]+=m[rate]*dt
+  }
+  m.travel=s.z;
  }
- return {get ready(){return atlas.naturalWidth>0},preview,chase,select(i){view=i},get view(){return view},onload(fn){atlas.onload=fn}}
+ function camera(s,road){
+  const yaw=s.rig?.follow??road+.23,d=s.rig?.dist??9;
+  return {yaw,d,eye:[s.x-Math.sin(yaw)*d,3.85,s.z-Math.cos(yaw)*d],pitch:.207}
+ }
+ // Project each face separately. Wheels have their own steering and axle transforms.
+ function chase(c,s,cfg,route,now,world){
+  if(!s.rig)motion(s,world,.016,s.speed);
+  const m=s.rig,cam=camera(s,m.heading),a=m.heading-cam.yaw;
+  const ca=Math.cos(a),sa=Math.sin(a),cp=Math.cos(cam.pitch),sp=Math.sin(cam.pitch);
+  const f=c.canvas.height*(world?.gl?.71:.81),cx=c.canvas.width/2,cy=c.canvas.height/2;
+  const bob=.009*Math.min(1,s.speed/25)*(Math.sin(m.travel*1.7)+.45*Math.sin(m.travel*3.1));
+  function point(x,y,z,sprung=true){
+   if(sprung){x-=(y-.52)*m.roll;y+=bob+x*m.roll+z*m.dive;z-=(y-.52)*m.dive}
+   const X=x*ca+z*sa,Z=cam.d+z*ca-x*sa,Y=y-3.85,k=f/(Z*cp-Y*sp);
+   return [cx+X*k,cy-(Y*cp+Z*sp)*k]
+  }
+  c.save();c.resetTransform();c.lineJoin='round';
+  function face(points,col,edge,width=1){
+   c.beginPath();c.moveTo(...points[0]);for(let i=1;i<points.length;i++)c.lineTo(...points[i]);c.closePath();
+   if(col){c.fillStyle=col;c.fill()}if(edge){c.lineWidth=width;c.strokeStyle=edge;c.stroke()}
+  }
+  const side=sa<0?-1:1,body=cfg.paint==='#18b5ca'?'#00bde5':cfg.paint;
+  const panel=(x,y,z,Y,Z,color,edge)=>face([point(x,y,z),point(x,Y,z),point(x,Y,Z),point(x,y,Z)],color,edge);
+  const roof=(x,y,z,X,Z,color,edge)=>face([point(x,y,z),point(X,y,z),point(X,y,Z),point(x,y,Z)],color,edge);
+  for(const k of [1.17,1.1,1.03])face([[-k,-2.95],[k,-2.95],[k,3.1],[-k,3.1]].map(([x,z])=>point(x,.01,z,false)),'#07141f38');
+  panel(side*.95,.32,-2.93,1.36,2.98,body);
+  panel(side*.96,.39,-2.94,.57,2.95,'#9ca6a9','#384048');
+  panel(side*.96,.33,-2.92,.4,2.95,'#18212b');
+  const outline=[[-2.94,1.18],[-2.86,2.44],[-2.72,2.53],[1.77,2.53],[2.56,1.35],[2.95,1.13],[2.95,.97],[-2.95,.97]];
+  face(outline.map(([z,y])=>point(side*.95,y,z)),body,'#114c5b');
+  const glass=c.createLinearGradient(0,cy,0,cy+f*.22);glass.addColorStop(0,'#547283');glass.addColorStop(.45,'#192630');glass.addColorStop(1,'#050b12');
+  for(const [z,Z] of [[-2.81,-1.52],[-1.48,-.34],[-.3,.7],[.74,1.56]])panel(side*.966,1.26,z,2.36,Z,glass,'#121b23');
+  face([[1.65,1.25],[1.65,2.35],[1.8,2.35],[2.47,1.32]].map(([z,y])=>point(side*.97,y,z)),glass,'#0e2029');
+  panel(side*.98,1.04,1.71,1.09,1.98,'#17262d');
+  if(side>0)for(const z of [-.34,.18,.7])panel(.98,.35,z,2.37,z+.04,'#151d20');
+  panel(side*1.18,1.19,2.13,1.59,2.32,'#adc0cb','#142631');
+  panel(side*1.01,.58,.95,.63,1.09,'#ff9926');
+  for(const z of [-1.81,1.93]){
+   const steer=z>0?s.steer*.48:0;
+   function hub(t,r,depth=0){const l=Math.sin(t)*r;return point(side*(1+depth)+l*Math.sin(steer),.393+r*Math.cos(t),z+l*Math.cos(steer),false)}
+   function disc(r,color,depth=0){face(Array.from({length:24},(_,i)=>hub(i*Math.PI/12,r,depth)),color)}
+   disc(.425,'#07111a');disc(.39,'#212328',.025);disc(.273,'#b5bdc2',.03);disc(.224,'#26303a',.035);
+   for(let n=0;n<8;n++){let t=n*Math.PI/4-m.travel/.393;face([hub(t,.06,.04),hub(t-.18,.24,.04),hub(t+.18,.24,.04)],cfg.rim==='Siyah'?'#424850':'#e1e2dc')}
+   disc(.09,'#7d858f',.045)
+  }
+  roof(-.9,2.5,-2.85,.9,1.84,body,'#09485a');
+  for(let i=-3;i<=3;i++)roof(i*.21,2.515,-2.62,i*.21+.045,1.55,'#ffffff35','#07394b38');
+  roof(-.4,2.72,1.19,.4,1.64,'#ecedef','#647177');
+  face([point(-.4,2.52,1.19),point(-.4,2.72,1.19),point(.4,2.72,1.19),point(.4,2.52,1.19)],'#f8f6ed','#46606a');
+  const sign=point(0,2.59,1.19);c.fillStyle='#101827';c.textAlign='center';c.font='bold '+Math.max(7,f*.012)+'px sans-serif';c.fillText(route.name.split('–').pop().trim().toLocaleUpperCase('tr-TR'),...sign,f*.065);
+  // Rear door texture is UV mapped onto the rear plane in perspective strips.
+  const img=texture(cfg.paint);
+  for(let i=0;i<12;i++){
+   const x=-1+i/6,p=point(x,2.53,-2.93),q=point(x+1/6,2.53,-2.93),r=point(x,0,-2.93);
+   c.save();c.transform(q[0]-p[0],q[1]-p[1],r[0]-p[0],r[1]-p[1],...p);
+   c.drawImage(img,946+i*34.3333,63,34.34,478,0,0,1.045,1);c.restore()
+  }
+  function rear(x,y,X,Y,color){face([[x,y],[X,y],[X,Y],[x,Y]].map(([u,v])=>point(u,v,-2.95)),color)}
+  if(cfg.weather==='Gece')rear(-.91,.3,.91,2.43,'#07142a60');
+  rear(-.65,.517,-.125,.657,'#f3f3ed');const plate=point(-.388,.555,-2.96);
+  c.fillStyle='#101820';c.font='bold '+Math.max(7,f*.014)+'px sans-serif';c.fillText(cfg.plate,...plate,f*.076);
+  for(const side of [-1,1]){
+   c.save();c.shadowBlur=10;
+   if(s.braking||s.lights){c.shadowColor='#ff1300';rear(side*.85,1.18,side*.94,1.32,s.braking?'#ff361f':'#bf1512')}
+   if((s.hazard||s.signal===side)&&Math.floor(now/350)%2){c.shadowColor='#ff9b09';rear(side*.857,1.045,side*.966,1.15,'#ffb229')}
+   c.restore()
+  }
+  if(s.braking)rear(-.15,2.445,.15,2.48,'#ff2b17');
+  c.restore()
+ }
+ return {motion,camera,get ready(){return atlas.naturalWidth>0},preview,chase,select(i){view=i},get view(){return view},onload(fn){atlas.onload=fn}}
 })();

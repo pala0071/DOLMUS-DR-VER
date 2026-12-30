@@ -37,3 +37,6 @@ V1.0 kontrolleri, Türkçe metinler, beş güzergâh, yolcu ücretleri, araç re
 ## V1.3 • Dış kamera ve dokunmatik
 Menüde “Dış kamerayla başlat” veya sürüşte Kamera (varsayılan V). Garajda dört açı, sürüşte gerçek zamanlı yol üzerinde arkadan araç katmanı bulunur. Serbest dönülen bir 3B model değildir.
 Ayarlar → Dokunmatik bölümünde ekran tuşlarını, boyutu ve yön kontrolünü seç. “Buton konumlarını düzenle” ile sürükleyip kaydet. Fareyle denemek için “Her zaman” seç. Direksiyonu çemberinden döndür, bırakınca merkezlenir.
+
+## V1.4
+Dış sürüş kamerası artık perspektif izdüşümlü araç geometrisi kullanır. Arka kapı dokusu ve garaj görselleri V1.3 kaynağından gelir. Çözünürlük yalnız dünya çiziminde otomatik ölçeklenir.

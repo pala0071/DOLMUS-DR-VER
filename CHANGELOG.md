@@ -22,3 +22,6 @@
 
 ## 1.3.0
 Dört açılı garaj, dış kamera, fren ve sinyal ışıkları, seçilebilir dokunmatik tuşlar ve çevrilebilir direksiyon. Devir saati ve tarayıcı kısayolları düzeltildi.
+
+## 1.4.0
+Dış sürüşte perspektif gövde, bağımsız tekerlekler, süspansiyon, takip kamerası ve dinamik çözünürlük.

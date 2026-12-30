@@ -42,5 +42,5 @@ jobs:
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose android/app/build/outputs/apk/debug/app-debug.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: Dolmus-Driver-v1.3-debug-apk
+          name: Dolmus-Driver-v1.4-debug-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk

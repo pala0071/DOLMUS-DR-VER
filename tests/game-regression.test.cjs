@@ -54,3 +54,12 @@ check("Moved wheel survives switching back to arrows",()=>{
  assert.deepEqual(JSON.parse(storage.get('dolmus-driver-v1')).layout.wheel,[31,70]);
  assert(nodes.get('touch').children.some(b=>b.dataset.action==='left'))
 });
+check('Suspension, wheel travel and follow camera respond to motion',()=>{
+ context.Image=class {};
+ vm.runInContext(fs.readFileSync("dist/exterior.js","utf8"),context);
+ run("reset();state.steer=1;state.speed=40;state.z=15;DDVan.motion(state,world,.04,42)");
+ assert(run('state.rig.roll>0 && state.rig.dive<0 && state.rig.travel===15'));
+ assert(run('DDVan.camera(state,0).eye[2]<state.z'));
+ run('state.steer=0;for(let i=0;i<100;i++)DDVan.motion(state,world,.02,40)');
+ assert(run('Math.abs(state.rig.roll)<.001 && Math.abs(state.rig.dive)<.001'))
+});

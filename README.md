@@ -40,3 +40,7 @@ Ayarlar → Dokunmatik bölümünde ekran tuşlarını, boyutu ve yön kontrolü
 
 ## V1.4
 Dış sürüş kamerası artık perspektif izdüşümlü araç geometrisi kullanır. Arka kapı dokusu ve garaj görselleri V1.3 kaynağından gelir. Çözünürlük yalnız dünya çiziminde otomatik ölçeklenir.
+
+## V1.5 • Cep duraklar
+Sarı cepte durup kapıyı açın (K). Ana şeritte yolcu işlemi yapılmaz. Ayarlar → Dokunmatik → Tümünü gizle ile ekran tuşları kapanır. Sağ üstteki saate dokunarak ayarları yeniden açabilirsiniz.
+Sesler oyun paketinin içindedir. Motor devri hıza, gaz ve vitese bağlıdır. İnsanlar ve yapılar perspektif ölçekli iki boyutlu görsellerdir. Gerçek güzergâh ölçeği ve bina ölçüleri temsildir.

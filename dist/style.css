@@ -21,3 +21,5 @@
 .vanViews{display:flex;gap:5px;margin-top:8px;flex-wrap:wrap}
 .vanViews button{flex:auto;font-size:14px;padding:8px}
 .vanViews [aria-pressed=true]{border-color:#53dcca;color:#82eddf;background:#174047}
+
+.clean #topActions,.clean #hint,.clean #boost{display:none!important}.clean .time{pointer-events:auto;cursor:pointer}#stopPrompt{pointer-events:none}

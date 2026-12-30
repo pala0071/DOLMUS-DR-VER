@@ -7,6 +7,7 @@ const doc={getElementById(id){if(!nodes.has(id))nodes.set(id,element());return n
 class MockWorld{constructor(){this.cars=Array(9).fill(0);this.gl={deleteBuffer(){}};this.chunks=new Map()}center(z){return Math.sin(z/100)*10}slope(){return 0}reset(){}frame(){}}
 const context=vm.createContext({console,document:doc,window:{addEventListener(k,f){events.set(k,f)}},performance:{now:()=>10000},navigator:{userAgent:"DolmusDriverAndroid",getGamepads:()=>[]},localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},structuredClone,requestAnimationFrame(){},setTimeout(){return 1},clearTimeout(){},matchMedia:()=>({matches:true}),DriveWorld:MockWorld,SoftwareWorld:MockWorld,innerWidth:1000,innerHeight:500});
 storage.set("dolmus-driver-v1",JSON.stringify({quality:"Yüksek",route:2,keys:{horn:"KeyT"},layout:{gas:[80,78]},bank:51234}));
+vm.runInContext(fs.readFileSync("dist/street.js","utf8"),context);
 vm.runInContext(fs.readFileSync("dist/collision.js","utf8"),context);
 vm.runInContext(fs.readFileSync("dist/game.js","utf8"),context);
 function run(s){return vm.runInContext(s,context)}
@@ -18,7 +19,7 @@ check("Game loop actually blocks player behind stopped car and lowers Kaporta",(
  assert(run("state.z < traffic[0].z"));assert(run("state.health<100"));assert(run("state.speed<1"));
 });
 check("Passenger boarding, fare, door and old economy work",()=>{
- run("reset();state.z=stops[0].z;state.x=world.center(state.z)+5.1;state.speed=0;handleDoor()");
+ run("reset();state.z=stops[0].z;state.x=world.center(state.z)+5.1;state.speed=0;handleDoor()");assert.equal(run("state.passengers.length"),0);run("state.x=world.center(state.z)+8.8;handleDoor()");
  assert.equal(run("state.passengers.length"),3);assert.equal(run("state.earn"),150); // 46 + 52 + 52.
 });
 check("Door closes without double charging",()=>{run("handleDoor()");assert.equal(run("state.door"),false);assert.equal(run("state.earn"),150)});
@@ -62,4 +63,19 @@ check('Suspension, wheel travel and follow camera respond to motion',()=>{
  assert(run('DDVan.camera(state,0).eye[2]<state.z'));
  run('state.steer=0;for(let i=0;i<100;i++)DDVan.motion(state,world,.02,40)');
  assert(run('Math.abs(state.rig.roll)<.001 && Math.abs(state.rig.dive)<.001'))
+});
+check("All routes require stopping inside the bay; terminal passengers depart",()=>{
+ for(let i=0;i<5;i++){
+  run('cfg.route='+i+';reset();paused=false;state.z=stops[0].z;state.x=world.center(state.z)+5.1;handleDoor()');
+  assert(!run('state.door'));assert.equal(run('state.earn'),0);
+  assert.equal(run('bayWidth(stops,state.z-40)'),0);assert.equal(run('bayWidth(stops,state.z-30)'),1.75);
+  run('state.x=world.center(state.z)+8.7;state.speed=4;handleDoor()');assert(!run('state.door'));
+  run('state.speed=0;handleDoor()');assert.equal(run('state.passengers.length'),3);
+  run('handleDoor();state.stop=stops.length-1;state.z=stops[state.stop].z;state.x=world.center(state.z)+8.9;handleDoor()');
+  assert(run('state.finished && state.delivered===3 && !state.passengers.length'))
+ }
+});
+check('Hide all does not erase the custom layout',()=>{
+ run('cfg.showTouch="Kapalı";editing=false;makeTouch()');assert.equal(nodes.get("touch").children.length,0);
+ assert.equal(run('cfg.layout.wheel[0]'),31)
 });

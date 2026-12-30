@@ -17,3 +17,5 @@ ETS2, gerçek araç markası logoları, korumalı müzik ve dışarıdan indiril
 - Üretilen görseller WebP’ye sıkıştırıldı; üçüncü taraf marka logoları, ETS2 varlıkları, ücretli model paketi veya radyo kaydı eklenmedi. Referans görsellerinin kendisi dağıtılmamaktadır.
 
 - dist/assets/van13.webp — Kullanıcının sağladığı araç görselinden ImageGen ile bu proje için üretilen markasız dört görünüm. Harici araç modeli kullanılmadı.
+
+- V1.5: assets/people.webp ve assets/places.webp ImageGen ile oluşturulan temsili yaya ve yapı görselleridir. samples.js, Sound ile bu oyun için üretilen dizel ve havalı korna efektlerini içerir. Gerçek araç kaydı veya müzik içermez.

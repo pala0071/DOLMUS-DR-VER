@@ -25,3 +25,6 @@ Dört açılı garaj, dış kamera, fren ve sinyal ışıkları, seçilebilir do
 
 ## 1.4.0
 Dış sürüşte perspektif gövde, bağımsız tekerlekler, süspansiyon, takip kamerası ve dinamik çözünürlük.
+
+## V1.5
+Beş hatta sağ durak cepleri, yolcu kontrolü, sekiz yaya görünümü, semt yapıları, dizel motor ve havalı korna sesleri, tuşları topluca gizleme.

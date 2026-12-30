@@ -98,6 +98,10 @@ globalThis.DDVan=(()=>{
   panel(side*1.18,1.19,2.13,1.59,2.32,'#adc0cb','#142631');
   panel(side*1.01,.58,.95,.63,1.09,'#ff9926');
   for(const z of [-1.81,1.93]){
+   const far=-side*.85;
+   face([[far-.105,.04],[far+.105,.04],[far+.105,.38],[far-.105,.38]].map(([x,y])=>point(x,y,z,false)),'#121419')
+  }
+  for(const z of [-1.81,1.93]){
    const steer=z>0?s.steer*.48:0;
    function hub(t,r,depth=0){const l=Math.sin(t)*r;return point(side*(1+depth)+l*Math.sin(steer),.393+r*Math.cos(t),z+l*Math.cos(steer),false)}
    function disc(r,color,depth=0){face(Array.from({length:24},(_,i)=>hub(i*Math.PI/12,r,depth)),color)}
@@ -112,10 +116,12 @@ globalThis.DDVan=(()=>{
   const sign=point(0,2.59,1.19);c.fillStyle='#101827';c.textAlign='center';c.font='bold '+Math.max(7,f*.012)+'px sans-serif';c.fillText(route.name.split('–').pop().trim().toLocaleUpperCase('tr-TR'),...sign,f*.065);
   // Rear door texture is UV mapped onto the rear plane in perspective strips.
   const img=texture(cfg.paint);
-  for(let i=0;i<12;i++){
-   const x=-1+i/6,p=point(x,2.53,-2.93),q=point(x+1/6,2.53,-2.93),r=point(x,0,-2.93);
+  face([point(-.95,.30,-2.92),point(.95,.30,-2.92),point(.95,2.51,-2.92),point(-.95,2.51,-2.92)],body);
+  face([point(-.92,.29,-2.94),point(.92,.29,-2.94),point(.92,.37,-2.94),point(-.92,.37,-2.94)],'#1b282c');
+  for(let i=0;i<32;i++){
+   const x=-1+i/16,p=point(x,2.53,-2.93),q=point(x+1/16,2.53,-2.93),r=point(x,.29,-2.93);
    c.save();c.transform(q[0]-p[0],q[1]-p[1],r[0]-p[0],r[1]-p[1],...p);
-   c.drawImage(img,946+i*34.3333,63,34.34,478,0,0,1.045,1);c.restore()
+   c.drawImage(img,946+i*12.875,63,12.88,423,0,0,1.09,1);c.restore()
   }
   function rear(x,y,X,Y,color){face([[x,y],[X,y],[X,Y],[x,Y]].map(([u,v])=>point(u,v,-2.95)),color)}
   if(cfg.weather==='Gece')rear(-.91,.3,.91,2.43,'#07142a60');
